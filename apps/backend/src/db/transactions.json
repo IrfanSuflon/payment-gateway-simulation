@@ -1,0 +1,15 @@
+[
+  {
+    "id": "txn_2efe6a9a-9aae-4892-8bc1-488a697d8c9f",
+    "createdAt": "2026-05-15T14:45:53.631Z",
+    "updatedAt": "2026-05-15T14:45:53.631Z",
+    "amount": 500,
+    "currency": "INR",
+    "txnType": "CARD",
+    "cardNumberLast4": "1111",
+    "upiId": null,
+    "status": "SUCCESS",
+    "attempts": 2,
+    "idempotencyKey": "payment_500_INR_CARD_1111"
+  }
+]

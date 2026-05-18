@@ -1,0 +1,20 @@
+{
+  "name": "payment-gateway-poc",
+  "private": true,
+  "workspaces": [
+    "apps/*"
+  ],
+  "scripts": {
+    "dev": "concurrently -n redis,api,worker,web -c blue,green,yellow,magenta \"docker compose up redis\" \"pnpm run dev:backend\" \"pnpm run dev:worker\" \"pnpm run dev:frontend\"",
+    "dev:worker": "pnpm --filter backend run dev:worker",
+    "dev:frontend": "pnpm --filter frontend run dev",
+    "dev:backend": "pnpm --filter backend run dev",
+    "test": "pnpm --filter backend run test",
+    "prisma:migrate": "pnpm --filter backend run prisma:migrate",
+    "prisma:studio": "pnpm --filter backend run prisma:studio",
+    "install:all": "pnpm install"
+  },
+  "devDependencies": {
+    "concurrently": "^8.2.2"
+  }
+}

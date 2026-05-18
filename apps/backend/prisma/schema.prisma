@@ -1,0 +1,99 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum UserRole {
+  USER
+  ADMIN
+}
+
+enum TxnType {
+  CARD
+  UPI
+}
+
+enum PaymentStatus {
+  PENDING
+  PROCESSING
+  SUCCESS
+  FAILED
+}
+
+enum TicketStatus {
+  OPEN
+  IN_PROGRESS
+  RESOLVED
+}
+
+enum TicketPriority {
+  LOW
+  MEDIUM
+  HIGH
+}
+
+model User {
+  id        Int      @id @default(autoincrement())
+  sisid     String   @unique
+  name      String
+  email     String   @unique
+  password  String
+  role      UserRole @default(USER)
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  transactions   Transaction[]
+  supportTickets SupportTicket[]
+
+  @@map("users")
+}
+
+model Transaction {
+  id               Int           @id @default(autoincrement())
+  sisid            String        @unique
+  upiTransactionId String        @unique @map("upi_transaction_id")
+
+  userId          Int
+  user            User          @relation(fields: [userId], references: [id])
+
+  amount          Int
+  currency        String
+  txnType         TxnType
+  cardNumberLast4 String?
+  upiId           String?
+  status          PaymentStatus @default(PENDING)
+  attempts        Int           @default(0)
+  idempotencyKey  String        @unique
+  processorRef    String?
+  lastError       String?
+  jobId           String?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  supportTickets SupportTicket[]
+
+  @@map("transactions")
+}
+
+model SupportTicket {
+  id            Int            @id @default(autoincrement())
+  ticketRef     String         @unique @map("ticket_ref")
+  transactionId Int            @map("transaction_id")
+  transaction   Transaction    @relation(fields: [transactionId], references: [id])
+  userId        Int            @map("user_id")
+  user          User           @relation(fields: [userId], references: [id])
+  subject       String
+  description   String?
+  status        TicketStatus   @default(OPEN)
+  priority      TicketPriority @default(MEDIUM)
+  createdAt     DateTime       @default(now()) @map("created_at")
+  updatedAt     DateTime       @updatedAt @map("updated_at")
+
+  @@map("support_tickets")
+}
